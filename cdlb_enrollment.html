@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CDLB Online Enrollment</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-dark: #1a4d2e;
+    --green-mid: #2d7a47;
+    --green-light: #4caf70;
+    --gold: #e8a020;
+    --gold-light: #f5c842;
+    --white: #ffffff;
+    --gray-100: #f5f7f5;
+    --gray-200: #e8ede9;
+    --gray-400: #9aaa9d;
+    --gray-600: #5a6b5d;
+    --text-dark: #1a2e1c;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--gray-100); min-height: 100vh; overflow-x: hidden; }
+
+  .school-badge {
+    width: 130px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+  }
+  .school-badge img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  #auth-screen { display: flex; min-height: 100vh; }
+  .auth-left {
+    width: 48%; background: var(--green-dark);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 48px; position: relative; overflow: hidden;
+  }
+  .auth-left::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 20%, rgba(76,175,112,0.18) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(232,160,32,0.12) 0%, transparent 55%);
+  }
+  .auth-left-content { position: relative; z-index: 1; text-align: center; }
+  
+  .school-name { font-family: 'Playfair Display', serif; color: var(--white); font-size: 26px; line-height: 1.2; margin-bottom: 8px; }
+  .school-tagline { color: rgba(255,255,255,0.55); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; }
+  .auth-divider { width: 50px; height: 2px; background: var(--gold); margin: 24px auto; }
+  .auth-desc { color: rgba(255,255,255,0.7); font-size: 14px; line-height: 1.7; max-width: 280px; }
+  .auth-years { margin-top: 32px; color: var(--gold); font-size: 13px; font-weight: 600; letter-spacing: 1px; border: 1px solid rgba(232,160,32,0.3); padding: 8px 20px; border-radius: 20px; display: inline-block; }
+
+  .auth-right { width: 52%; background: var(--white); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 60px; }
+  .auth-tabs { display: flex; gap: 0; border: 2px solid var(--gray-200); border-radius: 10px; overflow: hidden; margin-bottom: 32px; }
+  .auth-tab { flex: 1; padding: 12px 28px; border: none; background: transparent; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: var(--gray-600); transition: all .25s; }
+  .auth-tab.active { background: var(--green-dark); color: var(--white); }
+  .auth-form { width: 100%; max-width: 360px; }
+  .form-title { font-family: 'Playfair Display', serif; font-size: 24px; color: var(--text-dark); margin-bottom: 6px; }
+  .form-sub { color: var(--gray-400); font-size: 13px; margin-bottom: 28px; }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 12px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 6px; }
+  .field input, .field select { width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-200); border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--text-dark); outline: none; transition: border-color .2s; background: var(--white); }
+  .field input:focus, .field select:focus { border-color: var(--green-mid); }
+  .field-row { display: flex; gap: 12px; }
+  .field-row .field { flex: 1; }
+  .btn-primary { width: 100%; padding: 13px; background: var(--green-dark); color: var(--white); border: none; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .2s, transform .15s; margin-top: 6px; }
+  .btn-primary:hover { background: var(--green-mid); transform: translateY(-1px); }
+  .form-panel { display: none; }
+  .form-panel.active { display: block; }
+  .error-msg { color: #c0392b; font-size: 13px; margin-top: 8px; display: none; }
+
+  #dashboard-screen { display: none; min-height: 100vh; background: var(--gray-100); }
+  .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: var(--green-dark); display: flex; flex-direction: column; padding: 0; z-index: 100; box-shadow: 4px 0 20px rgba(0,0,0,0.12); transition: transform .3s; }
+  .sidebar.hidden { transform: translateX(-260px); }
+  .sidebar-header { padding: 28px 24px 24px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+  
+  .sidebar-logo {
+    background: white;
+    width: 48px;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .sidebar-logo img {
+    
+    width: 100%;
+    height: auto;
+  }
+  .logo-wrapper {
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin: 0 auto;
+  }
+
+  .sidebar-school { color: var(--white); font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .sidebar-school span { color: rgba(255,255,255,0.5); font-size: 11px; font-weight: 400; display: block; }
+  .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.65); font-size: 14px; font-weight: 500; transition: all .2s; margin-bottom: 2px; border: none; background: transparent; width: 100%; text-align: left; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: var(--white); }
+  .nav-item.active { background: var(--green-mid); color: var(--white); }
+  .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+  .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .logout-btn { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 8px; cursor: pointer; color: rgba(255,255,255,0.55); font-size: 14px; width: 100%; border: none; background: transparent; transition: all .2s; }
+  .logout-btn:hover { background: rgba(255,80,80,0.15); color: #ff6b6b; }
+
+  .mobile-topbar { display: none; background: var(--green-dark); padding: 10px 18px; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 99; }
+  
+  .mobile-topbar .logo-row { display: flex; align-items: center; gap: 10px; color: white; font-weight: 600; font-size: 14px; }
+  .mobile-logo-img { width: 30px; height: auto; display: block; }
+
+  .hamburger { background: none; border: none; cursor: pointer; font-size: 22px; color: white; }
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 99; }
+  .overlay.active { display: block; }
+
+  .main-content { margin-left: 260px; padding: 32px; }
+  .page-header { font-family: 'Playfair Display', serif; font-size: 26px; color: var(--text-dark); margin-bottom: 4px; }
+  .page-sub { color: var(--gray-400); font-size: 13px; margin-bottom: 28px; }
+  .welcome-banner { background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 100%); border-radius: 14px; padding: 28px 32px; margin-bottom: 28px; position: relative; overflow: hidden; }
+  
+  .welcome-banner::after { 
+    content: ''; 
+    position: absolute; 
+    right: 20px; 
+    top: 50%; 
+    transform: translateY(-50%); 
+    width: 120px; 
+    height: 120px; 
+    background-image: url('logo.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    opacity: 0.12; 
+  }
+
+  .welcome-text h2 { color: var(--white); font-family: 'Playfair Display', serif; font-size: 22px; position: relative; z-index: 1; }
+  .welcome-text p { color: rgba(255,255,255,0.7); font-size: 13px; margin-top: 4px; position: relative; z-index: 1; }
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 28px; }
+  .stat-card { background: var(--white); border-radius: 12px; padding: 22px; border: 1px solid var(--gray-200); display: flex; align-items: center; gap: 16px; }
+  .stat-icon { font-size: 30px; }
+  .stat-label { font-size: 12px; color: var(--gray-400); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 4px; }
+  .stat-value { font-size: 18px; font-weight: 700; color: var(--text-dark); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .profile-section { display: grid; grid-template-columns: 280px 1fr; gap: 24px; }
+  .profile-card { background: var(--white); border-radius: 14px; padding: 32px 24px; border: 1px solid var(--gray-200); text-align: center; }
+  .avatar { width: 100px; height: 100px; border-radius: 50%; background: var(--green-mid); display: flex; align-items: center; justify-content: center; font-size: 42px; color: white; border: 4px solid var(--green-light); margin: 0 auto 16px; }
+  .profile-name { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--text-dark); margin-bottom: 4px; }
+  .profile-course { font-size: 12px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 1px; }
+  .profile-badge { margin-top: 16px; display: inline-block; background: rgba(45,122,71,0.1); color: var(--green-mid); font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 20px; }
+  .info-card { background: var(--white); border-radius: 14px; border: 1px solid var(--gray-200); overflow: hidden; }
+  .info-card-header { background: var(--green-dark); padding: 16px 24px; color: var(--white); font-weight: 600; font-size: 14px; letter-spacing: .5px; }
+  .info-row { display: flex; border-bottom: 1px solid var(--gray-200); flex-wrap: wrap; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { width: 200px; padding: 14px 24px; font-size: 13px; font-weight: 600; color: var(--green-dark); background: rgba(45,122,71,0.04); }
+  .info-value { flex: 1; padding: 14px 24px; font-size: 13px; color: var(--text-dark); min-width: 140px; }
+
+  .enroll-card { background: var(--white); border-radius: 14px; padding: 32px; border: 1px solid var(--gray-200); max-width: 700px; }
+  .enroll-card h3 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text-dark); margin-bottom: 6px; }
+  .enroll-card .sub { color: var(--gray-400); font-size: 13px; margin-bottom: 28px; }
+  .enroll-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .enroll-row .field { flex: 1; min-width: 140px; }
+  .success-banner { display: none; background: rgba(45,122,71,0.1); border: 1px solid rgba(45,122,71,0.3); border-radius: 8px; padding: 14px 18px; color: var(--green-dark); font-size: 14px; font-weight: 500; margin-top: 16px; }
+
+  .grades-table { width: 100%; background: var(--white); border-radius: 14px; overflow: hidden; border: 1px solid var(--gray-200); border-collapse: collapse; display: block; overflow-x: auto; }
+  .grades-table th { background: var(--green-dark); color: var(--white); padding: 14px 20px; text-align: left; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .grades-table td { padding: 14px 20px; border-bottom: 1px solid var(--gray-200); font-size: 13px; color: var(--text-dark); white-space: nowrap; }
+  .grades-table tr:last-child td { border-bottom: none; }
+  .grade-pill { padding: 4px 12px; border-radius: 12px; font-weight: 600; font-size: 12px; }
+  .grade-pass { background: rgba(45,122,71,0.12); color: var(--green-mid); }
+  .grade-inc { background: rgba(232,160,32,0.12); color: var(--gold); }
+
+  .soa-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 24px; }
+  .soa-card { background: var(--white); border-radius: 12px; padding: 20px 24px; border: 1px solid var(--gray-200); }
+  .soa-label { font-size: 12px; color: var(--gray-400); text-transform: uppercase; letter-spacing:.8px; margin-bottom: 6px; }
+  .soa-amount { font-size: 22px; font-weight: 700; color: var(--text-dark); }
+  .soa-amount.due { color: #c0392b; }
+  .soa-amount.paid { color: var(--green-mid); }
+  .table-card { background: var(--white); border-radius: 12px; overflow: hidden; border: 1px solid var(--gray-200); overflow-x: auto; }
+  .table-card table { width: 100%; border-collapse: collapse; min-width: 400px; }
+  .table-card th { background: var(--green-dark); color: white; padding: 12px 18px; text-align: left; font-size: 13px; }
+  .table-card td { padding: 12px 18px; border-bottom: 1px solid var(--gray-200); font-size: 13px; color: var(--text-dark); }
+  .table-card tr:last-child td { border-bottom: none; }
+
+  .trans-item { background: var(--white); border-radius: 10px; padding: 16px 20px; border: 1px solid var(--gray-200); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .trans-info { display: flex; align-items: center; gap: 14px; }
+  .trans-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(45,122,71,0.1); display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .trans-desc { font-size: 14px; font-weight: 500; color: var(--text-dark); }
+  .trans-date { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+  .trans-amount { font-weight: 700; font-size: 15px; }
+  .trans-amount.credit { color: var(--green-mid); }
+
+  .payment-methods { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+  .method-card { border: 2px solid var(--gray-200); border-radius: 12px; padding: 18px; cursor: pointer; text-align: center; transition: all .2s; }
+  .method-card:hover, .method-card.selected { border-color: var(--green-mid); background: rgba(45,122,71,0.05); }
+  .method-icon { font-size: 28px; margin-bottom: 8px; }
+  .method-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+
+  @media (max-width: 768px) {
+    #auth-screen { flex-direction: column; }
+    .auth-left { width: 100%; padding: 36px 24px; }
+    .auth-right { width: 100%; padding: 32px 20px; }
+    .auth-right .auth-form { max-width: 100%; }
+    .field-row { flex-direction: column; gap: 0; }
+    .sidebar { transform: translateX(-260px); }
+    .sidebar.open { transform: translateX(0); }
+    .mobile-topbar { display: flex; }
+    .main-content { margin-left: 0; padding: 16px; }
+    .cards-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .profile-section { grid-template-columns: 1fr; }
+    .soa-summary { grid-template-columns: 1fr; }
+    .payment-methods { grid-template-columns: 1fr 1fr; }
+    .enroll-card { padding: 20px; }
+    .info-label { width: 130px; padding: 12px 14px; }
+    .info-value { padding: 12px 14px; }
+    .welcome-banner { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-left">
+    <div class="auth-left-content">
+      <div class="school-badge">
+        <img src="logo.png" alt="CDLB Logo">
+      </div>
+      <div class="school-name">Colegio de<br>Los Baños</div>
+      <div class="school-tagline">Online Enrollment System</div>
+      <div class="auth-divider"></div>
+      <div class="auth-desc">A private institution offering quality education from Junior High School to College and Graduate Studies.</div>
+      <div class="auth-years">31 Years · Soaring on Our Prime</div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Log In</button>
+      <button class="auth-tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+    <div class="form-panel active" id="login-panel">
+      <div class="auth-form">
+        <div class="form-title">Welcome back</div>
+        <div class="form-sub">Log in to access your student portal</div>
+        <div class="field"><label>Email Address</label><input type="email" id="login-email" placeholder="you@email.com"></div>
+        <div class="field"><label>Password</label><input type="password" id="login-password" placeholder="••••••••"></div>
+        <div id="login-error" class="error-msg">Invalid email or password. Try: user26@gmail.com / password123</div>
+        <button class="btn-primary" onclick="doLogin()">Log In →</button>
+      </div>
+    </div>
+    <div class="form-panel" id="signup-panel">
+      <div class="auth-form">
+        <div class="form-title">Create account</div>
+        <div class="form-sub">Sign up for online enrollment</div>
+        <div class="field-row">
+          <div class="field"><label>First Name</label><input type="text" id="su-first" placeholder="Juan"></div>
+          <div class="field"><label>Last Name</label><input type="text" id="su-last" placeholder="dela Cruz"></div>
+        </div>
+        <div class="field"><label>Email Address</label><input type="email" id="su-email" placeholder="you@email.com"></div>
+        <div class="field">
+          <label>Course</label>
+          <select id="su-course">
+            <option value="">-- Select Course --</option>
+            <option value="BSCS">Bachelor of Science in Computer Science (BSCS)</option>
+            <option value="BSEDUC-FIL">BS Education - Major in Filipino</option>
+            <option value="BSEDUC-ENG">BS Education - Major in English</option>
+            <option value="BSEDUC-SCI">BS Education - Major in Science</option>
+            <option value="BSEDUC-MATH">BS Education - Major in Math</option>
+            <option value="BSBA-FM">BSBA - Major in Financial Management</option>
+            <option value="BSBA-MM">BSBA - Major in Marketing Management</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Password</label><input type="password" id="su-pass" placeholder="••••••••"></div>
+          <div class="field"><label>Year Level</label>
+            <select id="su-year">
+              <option value="">Select</option>
+              <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>
+            </select>
+          </div>
+        </div>
+        <div id="signup-error" class="error-msg">Please fill in all fields.</div>
+        <button class="btn-primary" onclick="doSignup()">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="dashboard-screen">
+  <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <img src="logo.png" alt="CDLB Logo">
+      </div>
+      <div class="sidebar-school">CDLB Portal <span>Student Account System</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showPage('dashboard',this)"><span class="nav-icon">⊞</span> Dashboard</button>
+      <button class="nav-item" onclick="showPage('enrollment',this)"><span class="nav-icon"></span> Enrollment</button>
+      <button class="nav-item" onclick="showPage('soa',this)"><span class="nav-icon"></span> Statement of Account</button>
+      <button class="nav-item" onclick="showPage('grades',this)"><span class="nav-icon"></span> Grades</button>
+      <button class="nav-item" onclick="showPage('payment',this)"><span class="nav-icon"></span> Payment</button>
+      <button class="nav-item" onclick="showPage('history',this)"><span class="nav-icon"></span> Transaction History</button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="doLogout()"><span class="nav-icon">↩</span> Logout</button>
+    </div>
+  </div>
+
+  <div class="mobile-topbar">
+    <div class="logo-row">
+        <img src="logo.png" alt="CDLB Logo" class="mobile-logo-img">
+        CDLB Portal
+    </div>
+    <button class="hamburger" onclick="toggleSidebar()">☰</button>
+  </div>
+
+  <div class="main-content">
+    <div class="page active" id="page-dashboard">
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <h2 id="welcome-name">Hi, Student!</h2>
+          <p>Welcome to the Web-based Student Account System.</p>
+        </div>
+      </div>
+      <div class="cards-grid">
+        <div class="stat-card"><span class="stat-icon"></span><div><div class="stat-label">Year Level</div><div class="stat-value" id="stat-year">1st Year</div></div></div>
+        <div class="stat-card"><span class="stat-icon"></span><div><div class="stat-label">Semester</div><div class="stat-value">1st Sem</div></div></div>
+        <div class="stat-card"><span class="stat-icon"></span><div><div class="stat-label">Balance Due</div><div class="stat-value">₱4,500</div></div></div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-card">
+          <div class="avatar" id="avatar-initials">S</div>
+          <div class="profile-name" id="profile-fullname">Student Name</div>
+          <div class="profile-course" id="profile-course">Course</div>
+          <div class="profile-badge" id="profile-id">ID: 2025-040</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-header">PERSONAL INFORMATION</div>
+          <div class="info-row"><div class="info-label">Student ID</div><div class="info-value" id="info-id">2025-040</div></div>
+          <div class="info-row"><div class="info-label">Full Name</div><div class="info-value" id="info-name">—</div></div>
+          <div class="info-row"><div class="info-label">Email</div><div class="info-value" id="info-email">—</div></div>
+          <div class="info-row"><div class="info-label">Course</div><div class="info-value" id="info-course">—</div></div>
+          <div class="info-row"><div class="info-label">Year Level</div><div class="info-value" id="info-year">—</div></div>
+          <div class="info-row"><div class="info-label">Semester</div><div class="info-value">1st Semester</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-enrollment">
+      <div class="page-header">Enrollment</div>
+      <div class="page-sub">Submit your enrollment for the upcoming semester.</div>
+      <div class="enroll-card">
+        <h3>Enrollment Form</h3>
+        <div class="sub">Fill in the details below to enroll for the next semester.</div>
+        <div class="field">
+          <label>Course</label>
+          <select id="enroll-course">
+            <option value="">-- Select Course --</option>
+            <option>Bachelor of Science in Computer Science (BSCS)</option>
+            <option>BS Education - Major in Filipino</option>
+            <option>BS Education - Major in English</option>
+            <option>BS Education - Major in Science</option>
+            <option>BS Education - Major in Math</option>
+            <option>BSBA - Major in Financial Management</option>
+            <option>BSBA - Major in Marketing Management</option>
+          </select>
+        </div>
+        <div class="enroll-row">
+          <div class="field"><label>Year Level</label>
+            <select><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+          </div>
+          <div class="field"><label>Semester</label>
+            <select><option>1st Semester</option><option>2nd Semester</option><option>Summer</option></select>
+          </div>
+        </div>
+        <div class="field"><label>School Year</label>
+          <select><option>2025–2026</option><option>2026–2027</option></select>
+        </div>
+        <div class="field"><label>Additional Notes</label>
+          <input type="text" placeholder="e.g. transferee, irregular student, etc.">
+        </div>
+        <button class="btn-primary" style="max-width:200px" onclick="submitEnrollment()">Submit Enrollment</button>
+        <div class="success-banner" id="enroll-success">✅ Enrollment submitted! Please wait for approval from the Registrar's Office.</div>
+      </div>
+    </div>
+
+    <div class="page" id="page-soa">
+      <div class="page-header">Statement of Account</div>
+      <div class="page-sub">Your financial summary for the current semester.</div>
+      <div class="soa-summary">
+        <div class="soa-card"><div class="soa-label">Total Fees</div><div class="soa-amount">₱18,500</div></div>
+        <div class="soa-card"><div class="soa-label">Amount Paid</div><div class="soa-amount paid">₱14,000</div></div>
+        <div class="soa-card"><div class="soa-label">Balance Due</div><div class="soa-amount due">₱4,500</div></div>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Tuition Fee</td><td>₱12,000</td><td><span class="grade-pill grade-pass">Paid</span></td></tr>
+            <tr><td>Miscellaneous Fee</td><td>₱2,000</td><td><span class="grade-pill grade-pass">Paid</span></td></tr>
+            <tr><td>Laboratory Fee</td><td>₱1,500</td><td><span class="grade-pill grade-pass">Paid</span></td></tr>
+            <tr><td>Library Fee</td><td>₱500</td><td><span class="grade-pill grade-pass">Paid</span></td></tr>
+            <tr><td>Examination Fee</td><td>₱1,500</td><td><span class="grade-pill grade-inc">Unpaid</span></td></tr>
+            <tr><td>ID/Records Fee</td><td>₱1,000</td><td><span class="grade-pill grade-inc">Unpaid</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="page" id="page-grades">
+      <div class="page-header">Grades</div>
+      <div class="page-sub">Academic performance for 1st Semester, AY 2025–2026.</div>
+      <table class="grades-table">
+        <thead><tr><th>Code</th><th>Subject Title</th><th>Units</th><th>Midterm</th><th>Finals</th><th>Final Grade</th><th>Remarks</th></tr></thead>
+        <tbody>
+          <tr><td>GEC 101</td><td>Understanding the Self</td><td>3</td><td>1.50</td><td>1.75</td><td>1.75</td><td><span class="grade-pill grade-pass">PASSED</span></td></tr>
+          <tr><td>GEC 102</td><td>Readings in Philippine History</td><td>3</td><td>1.75</td><td>2.00</td><td>2.00</td><td><span class="grade-pill grade-pass">PASSED</span></td></tr>
+          <tr><td>MATH 101</td><td>Mathematics in the Modern World</td><td>3</td><td>2.25</td><td>2.50</td><td>2.50</td><td><span class="grade-pill grade-pass">PASSED</span></td></tr>
+          <tr><td>NSTP 101</td><td>National Service Training Program</td><td>3</td><td>1.25</td><td>1.25</td><td>1.25</td><td><span class="grade-pill grade-pass">PASSED</span></td></tr>
+          <tr><td>PE 101</td><td>Physical Education 1</td><td>2</td><td>1.50</td><td>1.50</td><td>1.50</td><td><span class="grade-pill grade-pass">PASSED</span></td></tr>
+          <tr><td>CORE 101</td><td>Major Subject 1</td><td>3</td><td>2.00</td><td>2.25</td><td>2.25</td><td><span class="grade-pill grade-pass">PASSED</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="page" id="page-payment">
+      <div class="page-header">Payment</div>
+      <div class="page-sub">Pay your school fees online.</div>
+      <div class="enroll-card">
+        <h3>Make a Payment</h3>
+        <div class="sub">Select payment method and enter the amount.</div>
+        <div style="margin-bottom:20px">
+          <div style="font-size:12px;font-weight:600;color:var(--gray-600);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">Payment Method</div>
+          <div class="payment-methods">
+            <div class="method-card selected" onclick="selectMethod(this)"><div class="method-icon">📱</div><div class="method-name">GCash</div></div>
+            <div class="method-card" onclick="selectMethod(this)"><div class="method-icon">💳</div><div class="method-name">Credit Card</div></div>
+            <div class="method-card" onclick="selectMethod(this)"><div class="method-icon">🏢</div><div class="method-name">Bank Transfer</div></div>
+          </div>
+        </div>
+        <div class="field"><label>Amount to Pay (₱)</label><input type="number" placeholder="e.g. 1500" id="pay-amount"></div>
+        <div class="field"><label>Reference / Notes</label><input type="text" placeholder="e.g. Tuition payment — 1st sem"></div>
+        <button class="btn-primary" style="max-width:200px" onclick="submitPayment()">Pay Now</button>
+        <div class="success-banner" id="pay-success">✅ Payment submitted! Your transaction is being processed.</div>
+      </div>
+    </div>
+
+    <div class="page" id="page-history">
+      <div class="page-header">Transaction History</div>
+      <div class="page-sub">All your payments and transactions.</div>
+      <div class="trans-item"><div class="trans-info"><div class="trans-icon"></div><div><div class="trans-desc">Tuition Payment — 1st Semester</div><div class="trans-date">April 10, 2026</div></div></div><div class="trans-amount credit">+₱12,000</div></div>
+      <div class="trans-item"><div class="trans-info"><div class="trans-icon"></div><div><div class="trans-desc">Miscellaneous Fee</div><div class="trans-date">April 10, 2026</div></div></div><div class="trans-amount credit">+₱2,000</div></div>
+      <div class="trans-item"><div class="trans-info"><div class="trans-icon"></div><div><div class="trans-desc">Laboratory Fee</div><div class="trans-date">March 22, 2026</div></div></div><div class="trans-amount credit">+₱1,500</div></div>
+      <div class="trans-item"><div class="trans-info"><div class="trans-icon"></div><div><div class="trans-desc">Library Fee</div><div class="trans-date">March 22, 2026</div></div></div><div class="trans-amount credit">+₱500</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const users = [
+    { email: 'user26@gmail.com', password: 'password123', name: 'user twentysix', courseLabel: 'Bachelor of Science in Business Administration', year: '1st Year', id: '2025-040' }
+  ];
+  let currentUser = null;
+
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach((t, i) => {
+        if((tab === 'login' && i === 0) || (tab === 'signup' && i === 1)) {
+            t.classList.add('active');
+        } else {
+            t.classList.remove('active');
+        }
+    });
+    document.getElementById('login-panel').classList.toggle('active', tab === 'login');
+    document.getElementById('signup-panel').classList.toggle('active', tab === 'signup');
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('signup-error').style.display = 'none';
+  }
+
+  function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-password').value;
+    const errorEl = document.getElementById('login-error');
+    const user = users.find(u => u.email === email && u.password === pass);
+    if(user) {
+        errorEl.style.display = 'none';
+        currentUser = user;
+        setupDashboard(user);
+        document.getElementById('auth-screen').style.display = 'none';
+        document.getElementById('dashboard-screen').style.display = 'block';
+    } else {
+        errorEl.style.display = 'block';
+    }
+  }
+
+  function doSignup() {
+    const first = document.getElementById('su-first').value.trim();
+    const last = document.getElementById('su-last').value.trim();
+    const email = document.getElementById('su-email').value.trim();
+    const course = document.getElementById('su-course').value;
+    const pass = document.getElementById('su-pass').value;
+    const year = document.getElementById('su-year').value;
+    const errorEl = document.getElementById('signup-error');
+    if(!first || !last || !email || !course || !pass || !year) {
+        errorEl.style.display = 'block';
+        return;
+    }
+    errorEl.style.display = 'none';
+    const courseLabels = {
+        'BSCS': 'Bachelor of Science in Computer Science',
+        'BSEDUC-FIL': 'BS Education - Major in Filipino',
+        'BSEDUC-ENG': 'BS Education - Major in English',
+        'BSEDUC-SCI': 'BS Education - Major in Science',
+        'BSEDUC-MATH': 'BS Education - Major in Math',
+        'BSBA-FM': 'BSBA - Major in Financial Management',
+        'BSBA-MM': 'BSBA - Major in Marketing Management'
+    };
+    const newUser = {
+        email, password: pass, name: first + ' ' + last,
+        courseLabel: courseLabels[course] || course,
+        year, id: '2025-0' + (40 + users.length + 1)
+    };
+    users.push(newUser);
+    currentUser = newUser;
+    setupDashboard(newUser);
+    document.getElementById('auth-screen').style.display = 'none';
+    document.getElementById('dashboard-screen').style.display = 'block';
+  }
+
+  function setupDashboard(user) {
+    const firstName = user.name.split(' ')[0];
+    document.getElementById('welcome-name').textContent = 'Hi, ' + firstName.charAt(0).toUpperCase() + firstName.slice(1) + '!';
+    document.getElementById('stat-year').textContent = user.year;
+    document.getElementById('avatar-initials').textContent = firstName.charAt(0).toUpperCase();
+    document.getElementById('profile-fullname').textContent = user.name.toUpperCase();
+    document.getElementById('profile-course').textContent = user.courseLabel;
+    document.getElementById('profile-id').textContent = 'ID: ' + user.id;
+    document.getElementById('info-id').textContent = user.id;
+    document.getElementById('info-name').textContent = user.name.toUpperCase();
+    document.getElementById('info-email').textContent = user.email;
+    document.getElementById('info-course').textContent = user.courseLabel;
+    document.getElementById('info-year').textContent = user.year;
+    showPage('dashboard', document.querySelector('.nav-item'));
+  }
+
+  function doLogout() {
+    currentUser = null;
+    document.getElementById('dashboard-screen').style.display = 'none';
+    document.getElementById('auth-screen').style.display = 'flex';
+    document.querySelectorAll('input').forEach(i => i.value = '');
+    document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+  }
+
+  function showPage(pageName, navEl) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + pageName).classList.add('active');
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    if(navEl) navEl.classList.add('active');
+    document.getElementById('enroll-success').style.display = 'none';
+    document.getElementById('pay-success').style.display = 'none';
+    closeSidebar();
+  }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('overlay').classList.toggle('active');
+  }
+
+  function closeSidebar() {
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('overlay').classList.remove('active');
+  }
+
+  function submitEnrollment() {
+    if(!document.getElementById('enroll-course').value) {
+        alert('Please select a course.');
+        return;
+    }
+    document.getElementById('enroll-success').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function selectMethod(el) {
+    document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+
+  function submitPayment() {
+    if(!document.getElementById('pay-amount').value) {
+        alert('Please enter an amount.');
+        return;
+    }
+    document.getElementById('pay-success').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
